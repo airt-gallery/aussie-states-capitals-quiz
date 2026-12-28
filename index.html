@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aussie States &amp; Capitals Quiz</title>
+<style>
+  :root {
+    --bg: #fdf8ef;
+    --card: #ffffff;
+    --ink: #163042;
+    --muted: #526778;
+    --navy: #143b55;
+    --teal: #0f7b77;
+    --teal-soft: #e3f5f3;
+    --gold: #f4b41a;
+    --gold-soft: #fff6db;
+    --ochre: #d96b38;
+    --ochre-soft: #fdece3;
+    --green: #1e9e5a;
+    --green-soft: #e3f8ec;
+    --red: #d64545;
+    --red-soft: #fde8e8;
+    --border: #e5dcc9;
+    --shadow: 0 8px 24px rgba(20, 59, 85, 0.08);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #fff5dc 0%, var(--bg) 280px, #f7f1e3 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 14px 36px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 10px rgba(20, 59, 85, 0.2);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .brand p {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .tabs {
+    display: flex;
+    background: #efe7d6;
+    padding: 4px;
+    border-radius: 14px;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--navy);
+    box-shadow: 0 2px 8px rgba(20, 59, 85, 0.12);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+
+  .hero-card {
+    background: linear-gradient(160deg, #153e59 0%, #0f686a 100%);
+    color: #ffffff;
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .hero-title {
+    font-size: 1.16rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .hero-sub {
+    font-size: 0.8rem;
+    color: #d6f1ee;
+    margin-top: 3px;
+  }
+
+  .offline-pill {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff6db;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .map-wrap {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 8px;
+    margin: 8px 0 10px;
+  }
+
+  .map-wrap.light {
+    background: #eef7fa;
+    border: 1.5px solid #d5e9f0;
+  }
+
+  svg.au-map {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 205px;
+  }
+
+  .au-state {
+    stroke: #ffffff;
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .au-state:hover {
+    filter: brightness(1.08);
+  }
+
+  .au-state.dimmed {
+    opacity: 0.38;
+  }
+
+  .au-state.highlighted {
+    stroke: #ffdf5d;
+    stroke-width: 3.8;
+    filter: drop-shadow(0 0 6px rgba(255, 214, 70, 0.85));
+  }
+
+  .au-state.correct-glow {
+    stroke: #7bf1a8;
+    stroke-width: 3.8;
+    filter: drop-shadow(0 0 6px rgba(30, 158, 90, 0.7));
+  }
+
+  .map-label {
+    font-size: 11px;
+    font-weight: 800;
+    fill: #ffffff;
+    text-anchor: middle;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgba(20, 59, 85, 0.65);
+    stroke-width: 2.5px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-box {
+    background: rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: #fff6db;
+    line-height: 1.15;
+  }
+
+  .stat-lbl {
+    font-size: 0.69rem;
+    color: #cceae8;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f7c234, #f09e18);
+    color: #163042;
+    font-weight: 900;
+    font-size: 1.02rem;
+    padding: 13px 16px;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(240, 158, 24, 0.35);
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+
+  .btn-primary:hover { filter: brightness(1.04); }
+  .btn-primary:active { transform: scale(0.985); }
+
+  .btn-secondary {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 9px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover { background: #fbf6eb; }
+
+  .section-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mode-card {
+    border: 2px solid var(--border);
+    background: #fcfaf5;
+    border-radius: 14px;
+    padding: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .mode-card.active {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+    box-shadow: 0 3px 10px rgba(15, 123, 119, 0.15);
+  }
+
+  .mode-name {
+    font-size: 0.94rem;
+    font-weight: 900;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-desc {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
+  .mode-stars {
+    font-size: 0.78rem;
+    color: #d48c00;
+    margin-top: 5px;
+    font-weight: 800;
+  }
+
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill {
+    border: 1.5px solid var(--border);
+    background: #fcfaf5;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .pill.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+
+  .utility-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .tiny-note {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .btn-chip {
+    border: 1.5px solid var(--border);
+    background: #fffdf8;
+    color: var(--navy);
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .btn-chip.danger {
+    border-color: #f3c2c2;
+    color: var(--red);
+    background: var(--red-soft);
+  }
+
+  /* Quiz Screen */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .badge-teal { background: var(--teal-soft); color: var(--teal); }
+  .badge-gold { background: var(--gold-soft); color: #9c6500; }
+  .badge-ochre { background: var(--ochre-soft); color: #a94418; }
+
+  .progress-dots {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .dot {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: #e9e1cf;
+    transition: background 0.2s ease;
+  }
+
+  .dot.current { background: var(--gold); }
+  .dot.ok { background: var(--green); }
+  .dot.miss { background: var(--ochre); }
+
+  .timer-bar-wrap {
+    height: 8px;
+    background: #efe6d5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    width: 100%;
+    transition: width 0.2s linear;
+  }
+
+  .timer-bar.urgent {
+    background: var(--red);
+  }
+
+  .q-text {
+    font-size: 1.06rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin: 8px 0 10px;
+    line-height: 1.3;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    border: 2px solid var(--border);
+    background: #fffdf9;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 12px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+  }
+
+  .choice-btn.correct {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #0e5a31;
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: #8f1d1d;
+  }
+
+  .choice-btn:disabled { cursor: default; }
+
+  .hint-box {
+    margin-top: 10px;
+    background: var(--gold-soft);
+    border: 1.5px solid #f5d680;
+    color: #714a00;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .feedback-box {
+    margin-top: 10px;
+    border-radius: 14px;
+    padding: 11px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .feedback-box.ok {
+    background: var(--green-soft);
+    border: 1.5px solid #8bdcb0;
+    color: #115832;
+  }
+
+  .feedback-box.miss {
+    background: var(--ochre-soft);
+    border: 1.5px solid #f0b599;
+    color: #7c2f0e;
+  }
+
+  .quiz-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .quiz-actions .btn-primary { flex: 1; padding: 11px 14px; font-size: 0.95rem; }
+
+  /* Summary */
+  .summary-hero {
+    text-align: center;
+    padding: 6px 0 4px;
+  }
+
+  .trophy-stars {
+    font-size: 1.9rem;
+    letter-spacing: 4px;
+    margin: 4px 0;
+  }
+
+  .pb-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, #f7c234, #f09e18);
+    color: #163042;
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin: 4px 0 8px;
+  }
+
+  .review-item {
+    background: #fcfaf5;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    font-size: 0.82rem;
+  }
+
+  .review-item strong { color: var(--navy); }
+
+  /* Explore */
+  .state-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+
+  .state-chip {
+    border: 1.5px solid var(--border);
+    background: #fffdf9;
+    color: var(--navy);
+    font-weight: 900;
+    font-size: 0.8rem;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .state-chip.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #ffffff;
+  }
+
+  .fact-card {
+    background: #fcfaf5;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .fact-card h3 {
+    font-size: 1.04rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .fact-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .landmark-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+  }
+
+  .landmark-list li {
+    background: var(--teal-soft);
+    color: #0b5d5a;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 999px;
+  }
+
+  .hidden { display: none !important; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 370px) {
+    .choices { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="#fff6db" stroke-width="2"/>
+          <path d="M12 4.5L13.9 9.2L19 9.6L15.1 12.9L16.3 18L12 15.2L7.7 18L8.9 12.9L5 9.6L10.1 9.2L12 4.5Z" fill="#f7c234"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Aussie States &amp; Capitals Quiz</h1>
+        <p>States, territories, capitals &amp; landmarks</p>
+      </div>
+    </div>
+    <span class="offline-pill" style="background:#143b55;color:#fff6db;">100% Offline</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button id="tabQuiz" class="tab-btn active" role="tab" aria-selected="true">Quiz Game</button>
+    <button id="tabExplore" class="tab-btn" role="tab" aria-selected="false">Explore Map</button>
+  </nav>
+
+  <!-- LOBBY VIEW -->
+  <section id="viewLobby">
+    <div class="card hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-title" id="heroModeTitle">Easy Mode · All Mixed</div>
+          <div class="hero-sub" id="heroModeSub">8 questions · No timer · Helpful map hints</div>
+        </div>
+        <span class="offline-pill" id="demoBadge">Device Bests</span>
+      </div>
+
+      <div class="map-wrap" id="lobbyMapSlot"></div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="statBestScore">0</div>
+          <div class="stat-lbl">Best Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statBestStreak">0</div>
+          <div class="stat-lbl">Best Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statStars">☆☆☆</div>
+          <div class="stat-lbl">Mode Stars</div>
+        </div>
+      </div>
+
+      <button id="startQuizBtn" class="btn-primary">Start Quiz</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>1. Pick your game mode</span>
+        <span class="tiny-note" id="roundsPlayedText">0 rounds played</span>
+      </div>
+      <div class="mode-grid">
+        <button id="modeEasyBtn" class="mode-card active" type="button">
+          <div class="mode-name"><span>Easy Mode</span><span>🐨</span></div>
+          <div class="mode-desc">8 questions, no timer, map clues</div>
+          <div class="mode-stars" id="easyStarsText">Best: 0 · ☆☆☆</div>
+        </button>
+        <button id="modeChallengeBtn" class="mode-card" type="button">
+          <div class="mode-name"><span>Challenge</span><span>⚡</span></div>
+          <div class="mode-desc">10 questions, 15s clock, bonus pts</div>
+          <div class="mode-stars" id="challengeStarsText">Best: 0 · ☆☆☆</div>
+        </button>
+      </div>
+
+      <div class="section-title"><span>2. Pick a topic</span></div>
+      <div class="topic-pills" id="topicPills">
+        <button class="pill active" data-topic="all" type="button">All Mixed</button>
+        <button class="pill" data-topic="states" type="button">States &amp; Territories</button>
+        <button class="pill" data-topic="capitals" type="button">Capital Cities</button>
+        <button class="pill" data-topic="landmarks" type="button">Landmarks</button>
+      </div>
+
+      <div class="utility-row">
+        <span class="tiny-note">Saved on this device only.</span>
+        <div style="display:flex;gap:6px;">
+          <button id="loadDemoBtn" class="btn-chip" type="button">Load demo scores</button>
+          <button id="resetBtn" class="btn-chip danger" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE QUIZ VIEW -->
+  <section id="viewQuiz" class="hidden">
+    <div class="card">
+      <div class="quiz-header">
+        <span class="badge badge-teal" id="qCounterBadge">Q 1 / 8</span>
+        <span class="badge badge-gold" id="qScoreBadge">Score: 0</span>
+        <span class="badge badge-ochre" id="qStreakBadge">Streak: 0</span>
+      </div>
+
+      <div class="progress-dots" id="progressDots"></div>
+
+      <div id="timerWrap" class="timer-bar-wrap hidden">
+        <div id="timerBar" class="timer-bar"></div>
+      </div>
+
+      <div class="map-wrap light" id="quizMapSlot"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span class="badge badge-teal" id="qCategoryBadge">Capital Cities</span>
+        <span class="tiny-note" id="timerLabel"></span>
+      </div>
+
+      <div class="q-text" id="qText">Loading question...</div>
+
+      <div class="choices" id="choicesGrid"></div>
+
+      <div id="hintBox" class="hint-box hidden"></div>
+      <div id="feedbackBox" class="feedback-box hidden"></div>
+
+      <div class="quiz-actions">
+        <button id="hintBtn" class="btn-secondary" type="button">Hint</button>
+        <button id="quitBtn" class="btn-secondary" type="button">Home</button>
+        <button id="nextBtn" class="btn-primary hidden" type="button">Next Question →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY VIEW -->
+  <section id="viewSummary" class="hidden">
+    <div class="card">
+      <div class="summary-hero">
+        <div class="badge badge-teal" id="sumModeBadge">Easy Mode Complete</div>
+        <div class="trophy-stars" id="sumStars">★★★</div>
+        <div id="sumPbPill" class="pb-pill hidden">New Personal Best!</div>
+        <h2 id="sumHeading" style="font-size:1.3rem;color:var(--navy);margin-top:2px;">You scored 800 pts!</h2>
+        <p id="sumSub" class="tiny-note" style="margin-top:4px;font-size:0.84rem;">8 of 8 correct · Best streak: 8</p>
+      </div>
+
+      <div class="stats-row" style="margin-top:12px;">
+        <div class="stat-box" style="background:#eef7fa;">
+          <div class="stat-val" style="color:var(--navy);" id="sumScoreVal">0</div>
+          <div class="stat-lbl" style="color:var(--muted);">Round Score</div>
+        </div>
+        <div class="stat-box" style="background:#eef7fa;">
+          <div class="stat-val" style="color:var(--teal);" id="sumAccVal">0%</div>
+          <div class="stat-lbl" style="color:var(--muted);">Accuracy</div>
+        </div>
+        <div class="stat-box" style="background:#eef7fa;">
+          <div class="stat-val" style="color:var(--ochre);" id="sumStreakVal">0</div>
+          <div class="stat-lbl" style="color:var(--muted);">Best Streak</div>
+        </div>
+      </div>
+
+      <div id="reviewSection" class="hidden" style="margin-top:10px;">
+        <div class="section-title"><span>Places to Review</span></div>
+        <div id="reviewList"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button id="playAgainBtn" class="btn-primary" style="flex:1;">Play Again</button>
+        <button id="sumExploreBtn" class="btn-secondary" type="button">Explore Map</button>
+        <button id="sumHomeBtn" class="btn-secondary" type="button">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORE VIEW -->
+  <section id="viewExplore" class="hidden">
+    <div class="card">
+      <div class="section-title">
+        <span>Tap any state or territory to explore</span>
+        <span class="tiny-note">6 States · 2 Territories</span>
+      </div>
+
+      <div class="map-wrap light" id="exploreMapSlot"></div>
+
+      <div class="state-chips" id="stateChips"></div>
+
+      <div class="fact-card" id="exploreFactCard"></div>
+    </div>
+  </section>
+
+  <p class="footer-note">Saved on your device only · No accounts, no logins, no ads, no internet needed.</p>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "airt_aussie_states_quiz_v1";
+
+  const REGIONS = [
+    {
+      code: "WA",
+      name: "Western Australia",
+      kind: "State",
+      capital: "Perth",
+      colour: "#e08b3e",
+      landmarks: ["Rottnest Island", "Pinnacles Desert", "Ningaloo Reef", "Wave Rock"],
+      hint: "It is Australia's largest state and covers the whole western side.",
+      fact: "Western Australia is the biggest state in Australia, and Rottnest Island near Perth is famous for friendly quokkas.",
+      path: "M 34 78 L 88 46 L 136 46 L 136 168 L 96 168 L 70 182 L 42 176 L 38 148 L 28 112 Z",
+      labelPos: [84, 118],
+      capPos: [48, 162]
+    },
+    {
+      code: "NT",
+      name: "Northern Territory",
+      kind: "Territory",
+      capital: "Darwin",
+      colour: "#d95d47",
+      landmarks: ["Uluru", "Kakadu National Park", "Kata Tjuta", "Nitmiluk Gorge"],
+      hint: "This territory sits in the top centre of Australia, home to the Red Centre.",
+      fact: "The Northern Territory stretches from tropical Darwin in the Top End down to Uluru in the Red Centre.",
+      path: "M 136 46 L 166 28 L 204 38 L 204 128 L 136 128 Z",
+      labelPos: [170, 86],
+      capPos: [164, 42]
+    },
+    {
+      code: "SA",
+      name: "South Australia",
+      kind: "State",
+      capital: "Adelaide",
+      colour: "#e6b437",
+      landmarks: ["Kangaroo Island", "Barossa Valley", "Flinders Ranges", "Coober Pedy"],
+      hint: "It borders every mainland state and sits right in the southern middle.",
+      fact: "South Australia borders all five other mainland states and territories, and is famous for Kangaroo Island and the Flinders Ranges.",
+      path: "M 136 128 L 222 128 L 222 206 L 198 198 L 184 186 L 168 190 L 150 170 L 136 168 Z",
+      labelPos: [178, 160],
+      capPos: [204, 186]
+    },
+    {
+      code: "QLD",
+      name: "Queensland",
+      kind: "State",
+      capital: "Brisbane",
+      colour: "#2fa37c",
+      landmarks: ["Great Barrier Reef", "Daintree Rainforest", "Gold Coast", "K'gari (Fraser Island)"],
+      hint: "Known as the Sunshine State in Australia's north-east, beside the Great Barrier Reef.",
+      fact: "Queensland is home to the Great Barrier Reef — the world's largest coral reef system — and the ancient Daintree Rainforest.",
+      path: "M 204 38 L 230 56 L 252 14 L 268 58 L 298 104 L 312 142 L 222 142 L 222 128 L 204 128 Z",
+      labelPos: [252, 102],
+      capPos: [302, 134]
+    },
+    {
+      code: "NSW",
+      name: "New South Wales",
+      kind: "State",
+      capital: "Sydney",
+      colour: "#3988c9",
+      landmarks: ["Sydney Opera House", "Sydney Harbour Bridge", "Blue Mountains", "Byron Bay"],
+      hint: "This east-coast state sits between Queensland and Victoria.",
+      fact: "New South Wales is Australia's most populated state, famous for Sydney Harbour and the misty Blue Mountains.",
+      path: "M 222 142 L 312 142 L 304 176 L 286 206 L 254 196 L 222 184 Z",
+      labelPos: [262, 170],
+      capPos: [298, 180]
+    },
+    {
+      code: "ACT",
+      name: "Australian Capital Territory",
+      kind: "Territory",
+      capital: "Canberra",
+      colour: "#8c5bc7",
+      landmarks: ["Parliament House", "Australian War Memorial", "Questacon", "Lake Burley Griffin"],
+      hint: "It is a small territory nestled inside New South Wales and holds Australia's national capital.",
+      fact: "The Australian Capital Territory is completely surrounded by New South Wales and is home to Canberra, Australia's capital city.",
+      path: "M 276 184 L 287 184 L 287 197 L 276 197 Z",
+      labelPos: [282, 194],
+      capPos: [281, 190]
+    },
+    {
+      code: "VIC",
+      name: "Victoria",
+      kind: "State",
+      capital: "Melbourne",
+      colour: "#4c6bc0",
+      landmarks: ["Twelve Apostles", "Melbourne Cricket Ground", "Phillip Island", "Sovereign Hill"],
+      hint: "Australia's smallest mainland state, sitting in the south-east corner.",
+      fact: "Victoria is famous for the Great Ocean Road's Twelve Apostles, Phillip Island's little penguins, and Melbourne's parks and sport.",
+      path: "M 222 184 L 254 196 L 286 206 L 274 220 L 246 222 L 222 206 Z",
+      labelPos: [248, 211],
+      capPos: [256, 212]
+    },
+    {
+      code: "TAS",
+      name: "Tasmania",
+      kind: "State",
+      capital: "Hobart",
+      colour: "#1f8f99",
+      landmarks: ["Cradle Mountain", "Wineglass Bay", "Port Arthur", "Mount Wellington"],
+      hint: "Australia's island state, separated from Victoria by Bass Strait.",
+      fact: "Tasmania is an island state south of Victoria, known for Cradle Mountain, clean air, and Tasmanian devils.",
+      path: "M 248 238 L 276 238 L 272 262 L 258 268 L 249 254 Z",
+      labelPos: [262, 255],
+      capPos: [264, 260]
+    }
+  ];
+
+  const REGION_BY_CODE = Object.fromEntries(REGIONS.map(r => [r.code, r]));
+
+  const LANDMARK_BANK = [
+    { landmark: "Uluru", code: "NT", hint: "A giant red sandstone rock in Australia's Red Centre." },
+    { landmark: "Great Barrier Reef", code: "QLD", hint: "The world's biggest coral reef off the north-east coast." },
+    { landmark: "Sydney Opera House", code: "NSW", hint: "Famous white sail-shaped roof beside a sparkling harbour." },
+    { landmark: "Twelve Apostles", code: "VIC", hint: "Tall limestone stacks along the Great Ocean Road." },
+    { landmark: "Rottnest Island", code: "WA", hint: "Home to smiling quokkas, just off the coast near Perth." },
+    { landmark: "Kangaroo Island", code: "SA", hint: "A wildlife-rich island just south of Adelaide." },
+    { landmark: "Cradle Mountain", code: "TAS", hint: "A rugged alpine peak on Australia's island state." },
+    { landmark: "Parliament House", code: "ACT", hint: "Where Australia's national laws are debated in Canberra." },
+    { landmark: "Kakadu National Park", code: "NT", hint: "Vast wetlands and rock art in Australia's Top End." },
+    { landmark: "Blue Mountains", code: "NSW", hint: "Eucalyptus-covered cliffs just west of Sydney." },
+    { landmark: "Daintree Rainforest", code: "QLD", hint: "One of the oldest tropical rainforests on Earth, in the north-east." },
+    { landmark: "Barossa Valley", code: "SA", hint: "Rolling hills and heritage towns north-east of Adelaide." },
+    { landmark: "Questacon", code: "ACT", hint: "Australia's hands-on National Science and Technology Centre in Canberra." },
+    { landmark: "Phillip Island", code: "VIC", hint: "Famous for the nightly parade of little penguins." },
+    { landmark: "Ningaloo Reef", code: "WA", hint: "A coral reef on Australia's west coast where whale sharks swim." },
+    { landmark: "Wineglass Bay", code: "TAS", hint: "A curved white-sand beach on Tasmania's east coast." }
+  ];
+
+  const defaultStats = () => ({
+    easy: { bestScore: 0, bestStreak: 0, bestStars: 0, played: 0 },
+    challenge: { bestScore: 0, bestStreak: 0, bestStars: 0, played: 0 },
+    isDemo: false
+  });
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultStats();
+      const parsed = JSON.parse(raw);
+      return {
+        easy: { ...defaultStats().easy, ...(parsed.easy || {}) },
+        challenge: { ...defaultStats().challenge, ...(parsed.challenge || {}) },
+        isDemo: Boolean(parsed.isDemo)
+      };
+    } catch {
+      return defaultStats();
+    }
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.stats));
+    } catch {
+      // Ignore storage errors in private mode
+    }
+  }
+
+  const state = {
+    tab: "quiz",
+    mode: "easy",
+    topic: "all",
+    stats: loadStats(),
+    exploreCode: "NT",
+    resetArmed: false,
+    round: null,
+    timerId: null
+  };
+
+  // DOM helpers
+  const $ = (id) => document.getElementById(id);
+
+  function starsText(n) {
+    return "★".repeat(n) + "☆".repeat(Math.max(0, 3 - n));
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildMapSVG(opts = {}) {
+    const {
+      highlightCode = null,
+      correctCode = null,
+      dimOthers = false,
+      showLabels = true,
+      showCapitals = false,
+      interactive = false
+    } = opts;
+
+    const shapes = REGIONS.map(r => {
+      const cls = ["au-state"];
+      if (dimOthers && highlightCode && r.code !== highlightCode && r.code !== correctCode) {
+        cls.push("dimmed");
+      }
+      if (correctCode && r.code === correctCode) {
+        cls.push("correct-glow");
+      } else if (highlightCode && r.code === highlightCode) {
+        cls.push("highlighted");
+      }
+      const attrs = interactive ? `data-code="${r.code}" tabindex="0" role="button" aria-label="${r.name}"` : "";
+      const isAct = r.code === "ACT";
+      if (isAct) {
+        return `<circle class="${cls.join(" ")}" cx="${r.capPos[0]}" cy="${r.capPos[1]}" r="8.5" fill="${r.colour}" ${attrs} />`;
+      }
+      return `<path class="${cls.join(" ")}" d="${r.path}" fill="${r.colour}" ${attrs} />`;
+    }).join("");
+
+    const labels = showLabels ? REGIONS.map(r => {
+      if (r.code === "ACT") {
+        return `<text class="map-label" x="318" y="196" style="font-size:10px;">ACT</text>
+                <line x1="289" y1="192" x2="305" y2="192" stroke="#ffffff" stroke-width="1.6" />`;
+      }
+      return `<text class="map-label" x="${r.labelPos[0]}" y="${r.labelPos[1]}">${r.code}</text>`;
+    }).join("") : "";
+
+    const capitals = showCapitals ? REGIONS.map(r => {
+      if (r.code === "ACT") return "";
+      return `<circle cx="${r.capPos[0]}" cy="${r.capPos[1]}" r="3.4" fill="#fff6db" stroke="#143b55" stroke-width="1.3" />`;
+    }).join("") : "";
+
+    return `
+      <svg class="au-map" viewBox="16 8 326 268" aria-label="Stylised map of Australian states and territories">
+        <g>${shapes}</g>
+        <g>${capitals}</g>
+        <g>${labels}</g>
+      </svg>
+    `;
+  }
+
+  function makeChoices(correctText, poolTexts) {
+    const others = shuffle(poolTexts.filter(t => t !== correctText)).slice(0, 3);
+    return shuffle([correctText, ...others]);
+  }
+
+  function buildQuestionPool(topic) {
+    const allNames = REGIONS.map(r => r.name);
+    const allCapitals = REGIONS.map(r => r.capital);
+    const questions = [];
+
+    if (topic === "all" || topic === "states") {
+      for (const r of REGIONS) {
+        questions.push({
+          category: "States & Territories",
+          prompt: "Which Australian state or territory is highlighted on the map?",
+          answer: r.name,
+          choices: makeChoices(r.name, allNames),
+          highlightCode: r.code,
+          hideLabels: true,
+          hint: r.hint,
+          fact: r.fact,
+          code: r.code
+        });
+      }
+    }
+
+    if (topic === "all" || topic === "capitals") {
+      for (const r of REGIONS) {
+        questions.push({
+          category: "Capital Cities",
+          prompt: `What is the capital city of ${r.name}?`,
+          answer: r.capital,
+          choices: makeChoices(r.capital, allCapitals),
+          highlightCode: r.code,
+          hideLabels: false,
+          hint: `Starts with "${r.capital[0]}" and is in ${r.code}.`,
+          fact: `${r.capital} is the capital of ${r.name}. ${r.fact}`,
+          code: r.code
+        });
+      }
+    }
+
+    if (topic === "all" || topic === "landmarks") {
+      for (const lm of LANDMARK_BANK) {
+        const r = REGION_BY_CODE[lm.code];
+        questions.push({
+          category: "Famous Landmarks",
+          prompt: `Which state or territory is home to ${lm.landmark}?`,
+          answer: r.name,
+          choices: makeChoices(r.name, allNames),
+          highlightCode: null,
+          hideLabels: false,
+          hint: lm.hint,
+          fact: `${lm.landmark} is in ${r.name} (capital: ${r.capital}).`,
+          code: r.code
+        });
+      }
+    }
+
+    return shuffle(questions);
+  }
+
+  function renderLobby() {
+    const m = state.stats[state.mode];
+    const topicLabels = {
+      all: "All Mixed",
+      states: "States & Territories",
+      capitals: "Capital Cities",
+      landmarks: "Famous Landmarks"
+    };
+
+    $("heroModeTitle").textContent = `${state.mode === "easy" ? "Easy Mode" : "Challenge Mode"} · ${topicLabels[state.topic]}`;
+    $("heroModeSub").textContent = state.mode === "easy"
+      ? "8 questions · No timer · Helpful map hints"
+      : "10 questions · 15s clock · Streak & speed bonus";
+
+    $("demoBadge").textContent = state.stats.isDemo ? "Demo Bests" : "Device Bests";
+    $("statBestScore").textContent = String(m.bestScore);
+    $("statBestStreak").textContent = String(m.bestStreak);
+    $("statStars").textContent = starsText(m.bestStars);
+
+    $("easyStarsText").textContent = `Best: ${state.stats.easy.bestScore} · ${starsText(state.stats.easy.bestStars)}`;
+    $("challengeStarsText").textContent = `Best: ${state.stats.challenge.bestScore} · ${starsText(state.stats.challenge.bestStars)}`;
+
+    const totalPlayed = state.stats.easy.played + state.stats.challenge.played;
+    $("roundsPlayedText").textContent = `${totalPlayed} ${totalPlayed === 1 ? "round" : "rounds"} played`;
+
+    $("modeEasyBtn").classList.toggle("active", state.mode === "easy");
+    $("modeChallengeBtn").classList.toggle("active", state.mode === "challenge");
+
+    document.querySelectorAll("#topicPills .pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.topic === state.topic);
+    });
+
+    $("lobbyMapSlot").innerHTML = buildMapSVG({ showLabels: true, showCapitals: true });
+  }
+
+  function showView(name) {
+    $("viewLobby").classList.toggle("hidden", name !== "lobby");
+    $("viewQuiz").classList.toggle("hidden", name !== "quiz");
+    $("viewSummary").classList.toggle("hidden", name !== "summary");
+    $("viewExplore").classList.toggle("hidden", name !== "explore");
+
+    const isExplore = name === "explore";
+    $("tabQuiz").classList.toggle("active", !isExplore);
+    $("tabExplore").classList.toggle("active", isExplore);
+    $("tabQuiz").setAttribute("aria-selected", String(!isExplore));
+    $("tabExplore").setAttribute("aria-selected", String(isExplore));
+  }
+
+  function clearTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function startRound(customQuestions = null) {
+    clearTimer();
+    const count = state.mode === "easy" ? 8 : 10;
+    const pool = customQuestions || buildQuestionPool(state.topic);
+    const questions = pool.slice(0, count);
+
+    state.round = {
+      mode: state.mode,
+      questions,
+      index: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      results: [], // 'ok' | 'miss'
+      missed: [],
+      answered: false,
+      hintUsed: false,
+      timeLeft: 15
+    };
+
+    showView("quiz");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    clearTimer();
+    const r = state.round;
+    if (!r) return;
+    const q = r.questions[r.index];
+
+    $("qCounterBadge").textContent = `Q ${r.index + 1} / ${r.questions.length}`;
+    $("qScoreBadge").textContent = `Score: ${r.score}`;
+    $("qStreakBadge").textContent = `Streak: ${r.streak}`;
+    $("qCategoryBadge").textContent = q.category;
+    $("qText").textContent = q.prompt;
+
+    // Progress dots
+    $("progressDots").innerHTML = r.questions.map((_, i) => {
+      let cls = "dot";
+      if (i < r.results.length) cls += " " + r.results[i];
+      else if (i === r.index) cls += " current";
+      return `<div class="${cls}"></div>`;
+    }).join("");
+
+    // Map
+    $("quizMapSlot").innerHTML = buildMapSVG({
+      highlightCode: q.highlightCode,
+      dimOthers: Boolean(q.highlightCode),
+      showLabels: !q.hideLabels,
+      showCapitals: false
+    });
+
+    // Choices
+    $("choicesGrid").innerHTML = q.choices.map((ch, idx) =>
+      `<button class="choice-btn" data-idx="${idx}" type="button">${ch}</button>`
+    ).join("");
+
+    $("choicesGrid").querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => handleAnswer(Number(btn.dataset.idx)));
+    });
+
+    $("hintBox").classList.add("hidden");
+    $("feedbackBox").classList.add("hidden");
+    $("nextBtn").classList.add("hidden");
+    $("hintBtn").disabled = false;
+    $("hintBtn").classList.remove("hidden");
+
+    r.answered = false;
+    r.hintUsed = false;
+
+    // Challenge timer
+    if (r.mode === "challenge") {
+      r.timeLeft = 15;
+      $("timerWrap").classList.remove("hidden");
+      updateTimerUI();
+      state.timerId = setInterval(() => {
+        if (!state.round || state.round.answered) {
+          clearTimer();
+          return;
+        }
+        state.round.timeLeft = Math.max(0, +(state.round.timeLeft - 0.2).toFixed(1));
+        updateTimerUI();
+        if (state.round.timeLeft <= 0) {
+          clearTimer();
+          handleAnswer(-1); // Time up
+        }
+      }, 200);
+    } else {
+      $("timerWrap").classList.add("hidden");
+      $("timerLabel").textContent = "No timer";
+    }
+  }
+
+  function updateTimerUI() {
+    const r = state.round;
+    if (!r) return;
+    const pct = Math.max(0, (r.timeLeft / 15) * 100);
+    const bar = $("timerBar");
+    bar.style.width = pct + "%";
+    bar.classList.toggle("urgent", r.timeLeft <= 4);
+    $("timerLabel").textContent = `${Math.ceil(r.timeLeft)}s left`;
+  }
+
+  function showHint() {
+    const r = state.round;
+    if (!r || r.answered) return;
+    const q = r.questions[r.index];
+    r.hintUsed = true;
+    $("hintBox").textContent = "Hint: " + q.hint;
+    $("hintBox").classList.remove("hidden");
+    $("hintBtn").disabled = true;
+  }
+
+  function handleAnswer(choiceIdx) {
+    const r = state.round;
+    if (!r || r.answered) return;
+    clearTimer();
+    r.answered = true;
+
+    const q = r.questions[r.index];
+    const picked = choiceIdx >= 0 ? q.choices[choiceIdx] : null;
+    const isCorrect = picked === q.answer;
+
+    const btns = $("choicesGrid").querySelectorAll(".choice-btn");
+    btns.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (q.choices[idx] === q.answer) btn.classList.add("correct");
+      else if (idx === choiceIdx) btn.classList.add("wrong");
+    });
+
+    if (isCorrect) {
+      r.correctCount += 1;
+      r.streak += 1;
+      if (r.streak > r.bestStreak) r.bestStreak = r.streak;
+      const basePts = r.hintUsed ? 80 : 100;
+      const speedBonus = r.mode === "challenge" ? Math.round(r.timeLeft * 4) : 0;
+      const streakBonus = (r.streak - 1) * 15;
+      const gained = basePts + speedBonus + streakBonus;
+      r.score += gained;
+      r.results.push("ok");
+
+      $("feedbackBox").className = "feedback-box ok";
+      $("feedbackBox").innerHTML = `<strong>Spot on! +${gained} pts</strong><br>${q.fact}`;
+    } else {
+      r.streak = 0;
+      r.results.push("miss");
+      r.missed.push({ prompt: q.prompt, answer: q.answer, fact: q.fact });
+
+      const lead = choiceIdx === -1 ? "Time's up!" : "Almost!";
+      $("feedbackBox").className = "feedback-box miss";
+      $("feedbackBox").innerHTML = `<strong>${lead} The answer is ${q.answer}.</strong><br>${q.fact}`;
+    }
+
+    // Reveal the answer state on the map
+    $("quizMapSlot").innerHTML = buildMapSVG({
+      highlightCode: q.code,
+      correctCode: isCorrect ? q.code : null,
+      dimOthers: true,
+      showLabels: true,
+      showCapitals: true
+    });
+
+    $("qScoreBadge").textContent = `Score: ${r.score}`;
+    $("qStreakBadge").textContent = `Streak: ${r.streak}`;
+    $("feedbackBox").classList.remove("hidden");
+    $("hintBtn").classList.add("hidden");
+    $("nextBtn").textContent = r.index + 1 === r.questions.length ? "See Results →" : "Next Question →";
+    $("nextBtn").classList.remove("hidden");
+
+    // Update dots
+    $("progressDots").innerHTML = r.questions.map((_, i) => {
+      let cls = "dot";
+      if (i < r.results.length) cls += " " + r.results[i];
+      return `<div class="${cls}"></div>`;
+    }).join("");
+  }
+
+  function nextQuestion() {
+    const r = state.round;
+    if (!r) return;
+    if (r.index + 1 < r.questions.length) {
+      r.index += 1;
+      renderQuestion();
+    } else {
+      finishRound();
+    }
+  }
+
+  function calcStars(correct, total) {
+    const ratio = correct / total;
+    if (ratio >= 0.9) return 3;
+    if (ratio >= 0.65) return 2;
+    if (correct > 0) return 1;
+    return 0;
+  }
+
+  function finishRound() {
+    clearTimer();
+    const r = state.round;
+    if (!r) return;
+
+    const stars = calcStars(r.correctCount, r.questions.length);
+    const acc = Math.round((r.correctCount / r.questions.length) * 100);
+    const modeStats = state.stats[r.mode];
+    const isNewBest = r.score > modeStats.bestScore;
+
+    modeStats.played += 1;
+    if (r.score > modeStats.bestScore) modeStats.bestScore = r.score;
+    if (r.bestStreak > modeStats.bestStreak) modeStats.bestStreak = r.bestStreak;
+    if (stars > modeStats.bestStars) modeStats.bestStars = stars;
+    state.stats.isDemo = false;
+    saveStats();
+
+    renderSummary({
+      mode: r.mode,
+      score: r.score,
+      correct: r.correctCount,
+      total: r.questions.length,
+      acc,
+      bestStreak: r.bestStreak,
+      stars,
+      isNewBest,
+      missed: r.missed
+    });
+  }
+
+  function renderSummary(data) {
+    $("sumModeBadge").textContent = data.mode === "easy" ? "Easy Mode Complete" : "Challenge Mode Complete";
+    $("sumStars").textContent = starsText(data.stars);
+    $("sumPbPill").classList.toggle("hidden", !data.isNewBest);
+    $("sumHeading").textContent = `You scored ${data.score} pts!`;
+    $("sumSub").textContent = `${data.correct} of ${data.total} correct · Best streak: ${data.bestStreak}`;
+    $("sumScoreVal").textContent = String(data.score);
+    $("sumAccVal").textContent = data.acc + "%";
+    $("sumStreakVal").textContent = String(data.bestStreak);
+
+    if (data.missed.length > 0) {
+      $("reviewSection").classList.remove("hidden");
+      $("reviewList").innerHTML = data.missed.map(m => `
+        <div class="review-item">
+          <div><strong>${m.answer}</strong> — ${m.prompt}</div>
+          <div class="tiny-note" style="margin-top:3px;">${m.fact}</div>
+        </div>
+      `).join("");
+    } else {
+      $("reviewSection").classList.add("hidden");
+    }
+
+    showView("summary");
+  }
+
+  function renderExplore(code = state.exploreCode) {
+    state.exploreCode = code;
+    const r = REGION_BY_CODE[code] || REGIONS[0];
+
+    $("exploreMapSlot").innerHTML = buildMapSVG({
+      highlightCode: r.code,
+      dimOthers: false,
+      showLabels: true,
+      showCapitals: true,
+      interactive: true
+    });
+
+    $("exploreMapSlot").querySelectorAll("[data-code]").forEach(el => {
+      el.addEventListener("click", () => renderExplore(el.dataset.code));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          renderExplore(el.dataset.code);
+        }
+      });
+    });
+
+    $("stateChips").innerHTML = REGIONS.map(reg =>
+      `<button class="state-chip ${reg.code === r.code ? "active" : ""}" data-code="${reg.code}" type="button">${reg.code}</button>`
+    ).join("");
+
+    $("stateChips").querySelectorAll(".state-chip").forEach(btn => {
+      btn.addEventListener("click", () => renderExplore(btn.dataset.code));
+    });
+
+    $("exploreFactCard").innerHTML = `
+      <h3>${r.name} (${r.code})</h3>
+      <div class="fact-meta">
+        <span class="badge badge-teal">${r.kind}</span>
+        <span class="badge badge-gold">Capital: ${r.capital}</span>
+      </div>
+      <div class="tiny-note" style="font-weight:800;color:var(--navy);">Famous Landmarks:</div>
+      <ul class="landmark-list">
+        ${r.landmarks.map(lm => `<li>${lm}</li>`).join("")}
+      </ul>
+      <p style="font-size:0.84rem;color:var(--ink);">${r.fact}</p>
+    `;
+  }
+
+  function loadDemoScores() {
+    state.stats = {
+      easy: { bestScore: 865, bestStreak: 7, bestStars: 3, played: 4 },
+      challenge: { bestScore: 1180, bestStreak: 8, bestStars: 3, played: 3 },
+      isDemo: true
+    };
+    saveStats();
+    renderLobby();
+  }
+
+  function handleReset() {
+    const btn = $("resetBtn");
+    if (!state.resetArmed) {
+      state.resetArmed = true;
+      btn.textContent = "Tap again to reset";
+      setTimeout(() => {
+        state.resetArmed = false;
+        btn.textContent = "Reset";
+      }, 3500);
+      return;
+    }
+    state.resetArmed = false;
+    btn.textContent = "Reset";
+    state.stats = defaultStats();
+    saveStats();
+    renderLobby();
+  }
+
+  // Event bindings
+  $("tabQuiz").addEventListener("click", () => {
+    clearTimer();
+    renderLobby();
+    showView("lobby");
+  });
+
+  $("tabExplore").addEventListener("click", () => {
+    clearTimer();
+    renderExplore(state.exploreCode);
+    showView("explore");
+  });
+
+  $("modeEasyBtn").addEventListener("click", () => {
+    state.mode = "easy";
+    renderLobby();
+  });
+
+  $("modeChallengeBtn").addEventListener("click", () => {
+    state.mode = "challenge";
+    renderLobby();
+  });
+
+  document.querySelectorAll("#topicPills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.topic = btn.dataset.topic;
+      renderLobby();
+    });
+  });
+
+  $("startQuizBtn").addEventListener("click", () => startRound());
+  $("loadDemoBtn").addEventListener("click", loadDemoScores);
+  $("resetBtn").addEventListener("click", handleReset);
+  $("hintBtn").addEventListener("click", showHint);
+  $("nextBtn").addEventListener("click", nextQuestion);
+  $("quitBtn").addEventListener("click", () => {
+    clearTimer();
+    renderLobby();
+    showView("lobby");
+  });
+
+  $("playAgainBtn").addEventListener("click", () => startRound());
+  $("sumExploreBtn").addEventListener("click", () => {
+    renderExplore(state.exploreCode);
+    showView("explore");
+  });
+  $("sumHomeBtn").addEventListener("click", () => {
+    renderLobby();
+    showView("lobby");
+  });
+
+  // Deterministic demo API for automated walkthroughs & verification
+  window.AussieStatesQuiz = {
+    loadDemo() {
+      loadDemoScores();
+      showView("lobby");
+    },
+    selectMode(mode) {
+      state.mode = mode === "challenge" ? "challenge" : "easy";
+      renderLobby();
+    },
+    selectTopic(topic) {
+      state.topic = topic;
+      renderLobby();
+    },
+    startDemoRound() {
+      state.mode = "easy";
+      const demoQuestions = [
+        {
+          category: "Capital Cities",
+          prompt: "What is the capital city of Queensland?",
+          answer: "Brisbane",
+          choices: ["Sydney", "Brisbane", "Darwin", "Hobart"],
+          highlightCode: "QLD",
+          hideLabels: false,
+          hint: 'Starts with "B" and is in QLD.',
+          fact: "Brisbane is the capital of Queensland. Queensland is home to the Great Barrier Reef and the ancient Daintree Rainforest.",
+          code: "QLD"
+        },
+        {
+          category: "Famous Landmarks",
+          prompt: "Which state or territory is home to Uluru?",
+          answer: "Northern Territory",
+          choices: ["Western Australia", "South Australia", "Northern Territory", "Queensland"],
+          highlightCode: null,
+          hideLabels: false,
+          hint: "A giant red sandstone rock in Australia's Red Centre.",
+          fact: "Uluru is in the Northern Territory (capital: Darwin).",
+          code: "NT"
+        },
+        {
+          category: "States & Territories",
+          prompt: "Which Australian state or territory is highlighted on the map?",
+          answer: "Tasmania",
+          choices: ["Victoria", "Tasmania", "South Australia", "New South Wales"],
+          highlightCode: "TAS",
+          hideLabels: true,
+          hint: "Australia's island state, separated from Victoria by Bass Strait.",
+          fact: "Tasmania is an island state south of Victoria, known for Cradle Mountain, clean air, and Tasmanian devils.",
+          code: "TAS"
+        }
+      ];
+      startRound(demoQuestions);
+    },
+    showHint,
+    pickChoice: handleAnswer,
+    nextQuestion,
+    showDemoSummary() {
+      clearTimer();
+      renderSummary({
+        mode: "challenge",
+        score: 1245,
+        correct: 9,
+        total: 10,
+        acc: 90,
+        bestStreak: 7,
+        stars: 3,
+        isNewBest: true,
+        missed: [
+          {
+            prompt: "Which state or territory is home to Questacon?",
+            answer: "Australian Capital Territory",
+            fact: "Questacon is Australia's hands-on National Science and Technology Centre in Canberra."
+          }
+        ]
+      });
+    },
+    openExplore(code = "SA") {
+      clearTimer();
+      renderExplore(code);
+      showView("explore");
+    },
+    goHome() {
+      clearTimer();
+      renderLobby();
+      showView("lobby");
+    }
+  };
+
+  renderLobby();
+  showView("lobby");
+})();
+</script>
+</body>
+</html>
